@@ -9,30 +9,38 @@ struct HistoryView: View {
         NavigationStack {
             Group {
                 if records.isEmpty {
-                    ContentUnavailableView(
-                        "還沒有比價紀錄",
-                        systemImage: "tray",
-                        description: Text("在比價頁記下四平台價格後，就會出現在這裡。")
-                    )
+                    emptyState
                 } else {
-                    List {
-                        ForEach(records) { record in
-                            Button {
-                                appState.reopen(record)
-                            } label: {
-                                HistoryRow(record: record)
+                    ScrollView {
+                        LazyVStack(spacing: 12) {
+                            ForEach(records) { record in
+                                Button {
+                                    appState.reopen(record)
+                                } label: {
+                                    HistoryRow(record: record)
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button("刪除", role: .destructive) {
+                                        try? appState.historyStore.delete(id: record.id)
+                                        records = appState.historyStore.load()
+                                    }
+                                }
                             }
                         }
-                        .onDelete(perform: delete)
+                        .padding(16)
                     }
-                    .listStyle(.insetGrouped)
                 }
             }
+            .background(SweetCanvasBackground())
             .navigationTitle("比價紀錄")
             .navigationBarTitleDisplayMode(.inline)
+            .sweetScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("返回") { appState.route = .home }
+                        .font(SweetTheme.rounded(.body, weight: .semibold))
+                        .frame(minHeight: SweetTheme.minTouch)
                 }
             }
             .onAppear {
@@ -41,11 +49,19 @@ struct HistoryView: View {
         }
     }
 
-    private func delete(at offsets: IndexSet) {
-        for index in offsets {
-            try? appState.historyStore.delete(id: records[index].id)
+    private var emptyState: some View {
+        VStack(spacing: 14) {
+            CatMascotAvatar(size: 88)
+            Text("還沒有比價紀錄")
+                .font(SweetTheme.rounded(.title3, weight: .bold))
+                .foregroundStyle(SweetTheme.cocoa)
+            Text("記下四平台價格後，小橘貓會把最甜最低價標在這裡。")
+                .font(SweetTheme.rounded(.subheadline, weight: .medium))
+                .foregroundStyle(SweetTheme.taupe)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
         }
-        records = appState.historyStore.load()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -55,35 +71,43 @@ private struct HistoryRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             thumbnail
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(record.keyword)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
+                    .font(SweetTheme.rounded(.headline, weight: .bold))
+                    .foregroundStyle(SweetTheme.cocoa)
                     .lineLimit(2)
                 Text(record.createdAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(SweetTheme.rounded(.caption, weight: .medium))
+                    .foregroundStyle(SweetTheme.taupe)
                 HStack {
                     ForEach(record.prices) { quote in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(quote.platform.shortName)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .font(SweetTheme.rounded(.caption2, weight: .semibold))
+                                .foregroundStyle(SweetTheme.taupe)
                             Text(quote.priceText.isEmpty ? "—" : quote.priceText)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(record.lowestQuote?.platform == quote.platform ? Color.green : Color.primary)
+                                .font(SweetTheme.rounded(.caption, weight: .bold))
+                                .monospacedDigit()
+                                .foregroundStyle(SweetTheme.cocoa)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 if let lowest = record.lowestQuote {
-                    Text("全網最低價 \(lowest.platform.shortName) \(PriceCalculator.display(lowest.amount))")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.green)
+                    HStack(spacing: 8) {
+                        CatMascotAvatar(size: 22)
+                        Text("最甜最低價 \(lowest.platform.shortName) \(PriceCalculator.display(lowest.amount))")
+                            .font(SweetTheme.rounded(.caption, weight: .bold))
+                            .foregroundStyle(SweetTheme.cocoa)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(SweetTheme.matchaSoft, in: Capsule())
+                    }
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(14)
+        .sweetCard()
     }
 
     @ViewBuilder
@@ -93,12 +117,12 @@ private struct HistoryRow: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         } else {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(.tertiarySystemFill))
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(SweetTheme.lilacSoft)
                 .frame(width: 56, height: 56)
-                .overlay(Image(systemName: "photo"))
+                .overlay(CatMascotAvatar(size: 36))
         }
     }
 }
