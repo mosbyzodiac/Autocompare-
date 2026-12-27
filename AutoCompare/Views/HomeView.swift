@@ -53,22 +53,10 @@ struct HomeView: View {
     private var heroCard: some View {
         ZStack(alignment: .leading) {
             Image("CatMascotHero")
+                .interpolation(.none)
                 .resizable()
-                .scaledToFill()
+                .scaledToFit()
                 .frame(maxWidth: .infinity)
-                .frame(height: 248)
-                .offset(x: 28)
-                .clipped()
-
-            LinearGradient(
-                colors: [
-                    Color(red: 1, green: 247 / 255, blue: 236 / 255).opacity(0.92),
-                    Color(red: 1, green: 247 / 255, blue: 236 / 255).opacity(0.55),
-                    .clear
-                ],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("喵～今天想比價？")
@@ -86,11 +74,11 @@ struct HomeView: View {
                     .foregroundStyle(SweetTheme.taupe)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: 168, alignment: .leading)
+            .frame(maxWidth: 156, alignment: .leading)
             .padding(.leading, 16)
-            .padding(.vertical, 16)
+            .padding(.vertical, 14)
         }
-        .frame(height: 248)
+        .aspectRatio(16 / 9, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: SweetTheme.cardRadius, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: SweetTheme.cardRadius, style: .continuous)

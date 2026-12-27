@@ -2,8 +2,8 @@ import SwiftUI
 
 enum SweetTheme {
     static let canvasTop = Color(red: 1, green: 247 / 255, blue: 250 / 255)
-    static let canvasMid = Color(red: 1, green: 253 / 255, blue: 244 / 255)
-    static let canvasBottom = Color(red: 250 / 255, green: 244 / 255, blue: 1)
+    static let canvasMid = Color(red: 1, green: 253 / 255, blue: 242 / 255)
+    static let canvasBottom = Color(red: 248 / 255, green: 242 / 255, blue: 1)
     static let marshmallow = Color.white
     static let hairline = Color(red: 1, green: 214 / 255, blue: 231 / 255)
     static let strawberry = Color(red: 1, green: 114 / 255, blue: 166 / 255)
@@ -85,6 +85,7 @@ struct CatMascotAvatar: View {
 
     var body: some View {
         Image("CatMascotAvatar")
+            .interpolation(.none)
             .resizable()
             .scaledToFill()
             .frame(width: size, height: size)
