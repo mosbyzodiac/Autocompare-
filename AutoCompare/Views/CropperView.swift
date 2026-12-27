@@ -15,23 +15,28 @@ struct CropperView: View {
                 if let image = appState.sourceImage {
                     CropCanvas(image: image, cropRect: $cropRect)
                         .frame(maxHeight: .infinity)
-                        .background(Color.black)
+                        .background(SweetTheme.lilacSoft)
                 }
 
                 ocrPanel
             }
-            .background(Color(.systemBackground))
-            .navigationTitle("框選商品")
+            .background(SweetTheme.canvasTop)
+            .navigationTitle("框出寶貝範圍")
             .navigationBarTitleDisplayMode(.inline)
+            .sweetScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("返回") { appState.route = .home }
+                        .font(SweetTheme.rounded(.body, weight: .semibold))
+                        .frame(minHeight: SweetTheme.minTouch)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("重新辨識") {
                         Task { await recognize() }
                     }
+                    .font(SweetTheme.rounded(.body, weight: .semibold))
                     .disabled(isRecognizing)
+                    .frame(minHeight: SweetTheme.minTouch)
                 }
             }
             .task {
@@ -42,51 +47,71 @@ struct CropperView: View {
 
     private var ocrPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("辨識關鍵字")
-                    .font(.headline)
+            HStack(spacing: 10) {
+                CatMascotAvatar(size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("小橘貓找到關鍵字了")
+                        .font(SweetTheme.rounded(.subheadline, weight: .bold))
+                        .foregroundStyle(SweetTheme.cocoa)
+                    Text(isRecognizing ? "正在甜甜辨識中…" : "點一下就能改搜尋詞")
+                        .font(SweetTheme.rounded(.caption, weight: .medium))
+                        .foregroundStyle(SweetTheme.taupe)
+                }
                 Spacer()
                 if isRecognizing {
                     ProgressView()
+                        .tint(SweetTheme.strawberryDeep)
                 }
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(SweetTheme.butterSoft, in: Capsule())
 
             if keywords.isEmpty && !isRecognizing {
                 Text(ocrText.isEmpty ? "尚未辨識到商品文字，可直接手動輸入。" : "已過濾介面雜訊，請選擇或修改搜尋詞。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(SweetTheme.rounded(.caption, weight: .medium))
+                    .foregroundStyle(SweetTheme.taupe)
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
+                HStack(spacing: 8) {
                     ForEach(keywords, id: \.self) { keyword in
                         Button(keyword) {
                             searchText = keyword
                         }
-                        .buttonStyle(.bordered)
-                        .tint(searchText == keyword ? Color.accentColor : Color.secondary)
+                        .font(SweetTheme.rounded(.subheadline, weight: .bold))
+                        .foregroundStyle(searchText == keyword ? .white : SweetTheme.cocoa)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: SweetTheme.pillHeight)
+                        .background(
+                            searchText == keyword ? AnyShapeStyle(SweetTheme.strawberryGradient) : AnyShapeStyle(SweetTheme.lilacSoft),
+                            in: Capsule()
+                        )
                     }
                 }
             }
 
             TextField("搜尋商品關鍵字", text: $searchText)
-                .textFieldStyle(.roundedBorder)
+                .font(SweetTheme.rounded(.body, weight: .medium))
+                .foregroundStyle(SweetTheme.cocoa)
+                .padding(.horizontal, 14)
+                .frame(minHeight: SweetTheme.pillHeight)
+                .background(SweetTheme.marshmallow, in: Capsule())
+                .overlay(Capsule().stroke(SweetTheme.hairline, lineWidth: 1))
                 .accessibilityIdentifier("searchField")
 
             Button {
                 startCompare()
             } label: {
                 Text("開始四平台比價")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(SweetPrimaryButtonStyle())
             .disabled(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .opacity(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
             .accessibilityIdentifier("startCompareButton")
         }
         .padding(16)
-        .background(.ultraThinMaterial)
+        .background(SweetTheme.marshmallow)
     }
 
     private func recognize() async {
@@ -124,7 +149,7 @@ private struct CropCanvas: View {
                     .scaledToFit()
                     .frame(width: proxy.size.width, height: proxy.size.height)
 
-                Color.black.opacity(0.45)
+                SweetTheme.cocoa.opacity(0.28)
                     .mask(
                         Rectangle()
                             .overlay(
@@ -147,17 +172,25 @@ private struct CropCanvas: View {
     }
 
     private var handleView: some View {
-        Circle()
-            .fill(Color.white)
+        RoundedRectangle(cornerRadius: 7, style: .continuous)
+            .fill(SweetTheme.strawberry)
             .frame(width: 18, height: 18)
-            .overlay(Circle().stroke(Color.accentColor, lineWidth: 2))
+            .overlay(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .stroke(Color.white, lineWidth: 2)
+            )
+            .frame(width: SweetTheme.minTouch, height: SweetTheme.minTouch)
+            .contentShape(Rectangle())
     }
 
     private func cropOverlay(in imageFrame: CGRect) -> some View {
         let rect = viewRect(for: cropRect, imageFrame: imageFrame)
-        return RoundedRectangle(cornerRadius: 8)
-            .stroke(Color.white, lineWidth: 2)
-            .background(Color.white.opacity(0.04))
+        return RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .stroke(SweetTheme.strawberry, lineWidth: 3)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.white.opacity(0.06))
+            )
             .frame(width: rect.width, height: rect.height)
             .position(x: rect.midX, y: rect.midY)
     }

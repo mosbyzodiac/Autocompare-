@@ -20,25 +20,36 @@ struct ComparisonView: View {
                     onSave: { appState.saveCurrentComparison() }
                 )
             }
-            .background(Color(.systemGroupedBackground))
+            .background(SweetCanvasBackground())
             .navigationTitle("四平台比價")
             .navigationBarTitleDisplayMode(.inline)
+            .sweetScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("返回") { appState.route = .home }
+                        .font(SweetTheme.rounded(.body, weight: .semibold))
+                        .frame(minHeight: SweetTheme.minTouch)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("紀錄") { appState.route = .history }
+                        .font(SweetTheme.rounded(.body, weight: .semibold))
+                        .frame(minHeight: SweetTheme.minTouch)
                 }
             }
             .overlay(alignment: .top) {
                 if let feedback {
                     Text(feedback)
-                        .font(.footnote.weight(.semibold))
+                        .font(SweetTheme.rounded(.footnote, weight: .bold))
+                        .foregroundStyle(SweetTheme.cocoa)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .background(SweetTheme.butterSoft, in: Capsule())
                         .padding(.top, 8)
+                }
+            }
+            .onAppear {
+                if appState.expandPriceBarOnLaunch {
+                    isPriceBarExpanded = true
                 }
             }
         }
@@ -47,15 +58,20 @@ struct ComparisonView: View {
     private var searchBar: some View {
         HStack {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SweetTheme.strawberryDeep)
             TextField("商品關鍵字", text: $appState.searchQuery)
+                .font(SweetTheme.rounded(.body, weight: .medium))
+                .foregroundStyle(SweetTheme.cocoa)
                 .textInputAutocapitalization(.never)
                 .onSubmit { reloadAll() }
             Button("搜尋", action: reloadAll)
-                .font(.subheadline.weight(.semibold))
+                .font(SweetTheme.rounded(.subheadline, weight: .bold))
+                .foregroundStyle(SweetTheme.strawberryDeep)
+                .frame(minWidth: SweetTheme.minTouch, minHeight: SweetTheme.minTouch)
         }
-        .padding(10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, 12)
+        .background(SweetTheme.marshmallow, in: Capsule())
+        .overlay(Capsule().stroke(SweetTheme.hairline, lineWidth: 1))
         .padding(.horizontal, 12)
         .padding(.top, 8)
     }
@@ -66,17 +82,22 @@ struct ComparisonView: View {
                 Button {
                     selectedPlatform = platform
                 } label: {
-                    Text(platform.shortName)
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                    Text(platform.tabTitle)
+                        .font(SweetTheme.rounded(.caption, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(selectedPlatform == platform ? .white : SweetTheme.cocoa)
+                        .frame(maxWidth: .infinity, minHeight: SweetTheme.pillHeight)
                         .background(
-                            selectedPlatform == platform ? Color.accentColor : Color(.secondarySystemGroupedBackground),
+                            selectedPlatform == platform ? AnyShapeStyle(SweetTheme.strawberryGradient) : AnyShapeStyle(SweetTheme.marshmallow),
                             in: Capsule()
                         )
-                        .foregroundStyle(selectedPlatform == platform ? Color.white : Color.primary)
+                        .overlay(
+                            Capsule().stroke(selectedPlatform == platform ? Color.clear : SweetTheme.hairline, lineWidth: 1)
+                        )
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(selectedPlatform == platform ? .isSelected : [])
             }
         }
         .padding(.horizontal, 12)
@@ -88,27 +109,40 @@ struct ComparisonView: View {
             Button {
                 copyImageAndOpenNativeApp()
             } label: {
-                Label("複製商品圖並跳原生 App 搜圖", systemImage: "camera.viewfinder")
-                    .font(.caption.weight(.semibold))
+                Label("複製商品圖跳拍立淘", systemImage: "tag.fill")
+                    .font(SweetTheme.rounded(.caption, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: SweetTheme.pillHeight)
+                    .padding(.horizontal, 10)
+                    .background(SweetTheme.strawberryGradient, in: Capsule())
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.plain)
 
             Button {
                 appState.webTabs.reload(selectedPlatform)
             } label: {
                 Image(systemName: "arrow.clockwise")
+                    .foregroundStyle(SweetTheme.strawberryDeep)
+                    .frame(width: SweetTheme.pillHeight, height: SweetTheme.pillHeight)
+                    .background(SweetTheme.marshmallow, in: Circle())
+                    .overlay(Circle().stroke(SweetTheme.hairline, lineWidth: 1))
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
+            .accessibilityLabel("重新載入")
 
             Button {
                 let url = PlatformURLBuilder.searchURL(platform: selectedPlatform, query: appState.searchQuery)
                 UIApplication.shared.open(url)
             } label: {
                 Image(systemName: "safari")
+                    .foregroundStyle(SweetTheme.cocoa)
+                    .frame(width: SweetTheme.pillHeight, height: SweetTheme.pillHeight)
+                    .background(SweetTheme.lilacSoft, in: Circle())
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
+            .accessibilityLabel("在 Safari 開啟")
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
@@ -126,7 +160,11 @@ struct ComparisonView: View {
                 .allowsHitTesting(selectedPlatform == platform)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(SweetTheme.hairline, lineWidth: 1)
+        )
         .padding(.horizontal, 8)
     }
 
@@ -161,6 +199,17 @@ struct ComparisonView: View {
             if feedback == message {
                 feedback = nil
             }
+        }
+    }
+}
+
+extension ShoppingPlatform {
+    var tabTitle: String {
+        switch self {
+        case .taobao: return "淘寶／天貓"
+        case .pinduoduo: return "拼多多"
+        case .jd: return "京東"
+        case .xianyu: return "閒魚"
         }
     }
 }
