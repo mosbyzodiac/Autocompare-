@@ -1,0 +1,104 @@
+name: AutoCompare
+options:
+  bundleIdPrefix: com.autocompare
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  developmentLanguage: zh-Hant
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SWIFT_VERSION: "5.0"
+    CLANG_ENABLE_MODULES: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+targets:
+  AutoCompare:
+    type: application
+    platform: iOS
+    sources:
+      - path: AutoCompare
+        excludes:
+          - Info.plist
+          - AutoCompare.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.autocompare.app
+        PRODUCT_NAME: AutoCompare
+        INFOPLIST_FILE: AutoCompare/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AutoCompare/AutoCompare.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0.0
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    entitlements:
+      path: AutoCompare/AutoCompare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.autocompare.shared
+    dependencies:
+      - target: AutoCompareShareExtension
+        embed: true
+        codeSign: false
+      - sdk: AppIntents.framework
+      - sdk: Vision.framework
+      - sdk: WebKit.framework
+      - sdk: UniformTypeIdentifiers.framework
+    scheme:
+      testTargets:
+        - AutoCompareTests
+      gatherCoverageData: false
+  AutoCompareShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AutoCompareShareExtension
+        excludes:
+          - Info.plist
+          - AutoCompareShareExtension.entitlements
+      - path: AutoCompare/Services/SharedImportStore.swift
+      - path: AutoCompare/Services/AppGroup.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.autocompare.app.share
+        PRODUCT_NAME: AutoCompareShareExtension
+        INFOPLIST_FILE: AutoCompareShareExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AutoCompareShareExtension/AutoCompareShareExtension.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: NO
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+        SKIP_INSTALL: YES
+    entitlements:
+      path: AutoCompareShareExtension/AutoCompareShareExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.autocompare.shared
+  AutoCompareTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AutoCompareTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.autocompare.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AutoCompare.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AutoCompare"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: AutoCompare
