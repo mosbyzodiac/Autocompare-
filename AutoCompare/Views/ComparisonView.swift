@@ -4,7 +4,7 @@ import UIKit
 struct ComparisonView: View {
     @EnvironmentObject private var appState: AppState
     @State private var selectedPlatform: ShoppingPlatform = .taobao
-    @State private var isPriceBarExpanded = true
+    @State private var isPriceBarExpanded = false
     @State private var feedback: String?
 
     var body: some View {
@@ -117,9 +117,13 @@ struct ComparisonView: View {
     private var webStack: some View {
         ZStack {
             ForEach(ShoppingPlatform.allCases) { platform in
-                PlatformWebView(webView: appState.webTabs.webView(for: platform))
-                    .opacity(selectedPlatform == platform ? 1 : 0)
-                    .allowsHitTesting(selectedPlatform == platform)
+                PlatformWebView(
+                    webView: appState.webTabs.webView(for: platform),
+                    isActive: selectedPlatform == platform
+                )
+                .opacity(selectedPlatform == platform ? 1 : 0)
+                .zIndex(selectedPlatform == platform ? 1 : 0)
+                .allowsHitTesting(selectedPlatform == platform)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
