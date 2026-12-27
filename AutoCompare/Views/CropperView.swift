@@ -15,23 +15,26 @@ struct CropperView: View {
                 if let image = appState.sourceImage {
                     CropCanvas(image: image, cropRect: $cropRect)
                         .frame(maxHeight: .infinity)
-                        .background(Color.black)
+                        .background(CyberTheme.obsidian)
                 }
 
                 ocrPanel
             }
-            .background(Color(.systemBackground))
+            .background(CyberTheme.obsidian)
             .navigationTitle("框選商品")
             .navigationBarTitleDisplayMode(.inline)
+            .cyberScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("返回") { appState.route = .home }
+                        .frame(minHeight: CyberTheme.minTouch)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("重新辨識") {
                         Task { await recognize() }
                     }
                     .disabled(isRecognizing)
+                    .frame(minHeight: CyberTheme.minTouch)
                 }
             }
             .task {
@@ -42,51 +45,81 @@ struct CropperView: View {
 
     private var ocrPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("辨識關鍵字")
-                    .font(.headline)
+            HStack(spacing: 10) {
+                CyberCatAvatar(size: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("雷達貓鎖定關鍵字")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(CyberTheme.textPrimary)
+                    CyberTelemetryLabel(text: isRecognizing ? "SCANNING" : "LOCK ACQUIRED", color: isRecognizing ? CyberTheme.amber : CyberTheme.lime)
+                }
                 Spacer()
                 if isRecognizing {
                     ProgressView()
+                        .tint(CyberTheme.cyan)
                 }
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(CyberTheme.slateRaised, in: Capsule())
+            .overlay(Capsule().stroke(CyberTheme.cyan.opacity(0.45), lineWidth: 1))
 
             if keywords.isEmpty && !isRecognizing {
                 Text(ocrText.isEmpty ? "尚未辨識到商品文字，可直接手動輸入。" : "已過濾介面雜訊，請選擇或修改搜尋詞。")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CyberTheme.textSecondary)
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
+                HStack(spacing: 8) {
                     ForEach(keywords, id: \.self) { keyword in
                         Button(keyword) {
                             searchText = keyword
                         }
-                        .buttonStyle(.bordered)
-                        .tint(searchText == keyword ? Color.accentColor : Color.secondary)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(searchText == keyword ? CyberTheme.obsidian : CyberTheme.textPrimary)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: CyberTheme.minTouch)
+                        .background(
+                            searchText == keyword ? CyberTheme.cyan : CyberTheme.slateRaised,
+                            in: Capsule()
+                        )
+                        .overlay(
+                            Capsule().stroke(CyberTheme.cyan.opacity(searchText == keyword ? 0 : 0.7), lineWidth: 1)
+                        )
                     }
                 }
             }
 
             TextField("搜尋商品關鍵字", text: $searchText)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.plain)
+                .foregroundStyle(CyberTheme.textPrimary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: CyberTheme.minTouch)
+                .background(CyberTheme.slate, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(CyberTheme.cyan.opacity(0.55), lineWidth: 1)
+                )
                 .accessibilityIdentifier("searchField")
 
             Button {
                 startCompare()
             } label: {
                 Text("開始四平台比價")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(CyberPrimaryButtonStyle())
             .disabled(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .opacity(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
             .accessibilityIdentifier("startCompareButton")
         }
         .padding(16)
-        .background(.ultraThinMaterial)
+        .background(CyberTheme.slate)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(CyberTheme.cyan.opacity(0.35))
+                .frame(height: 1)
+        }
     }
 
     private func recognize() async {
@@ -114,6 +147,8 @@ private struct CropCanvas: View {
     let image: UIImage
     @Binding var cropRect: CGRect
     @State private var dragStart: CGRect?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var scanOffset: CGFloat = 0
 
     var body: some View {
         GeometryReader { proxy in
@@ -124,7 +159,7 @@ private struct CropCanvas: View {
                     .scaledToFit()
                     .frame(width: proxy.size.width, height: proxy.size.height)
 
-                Color.black.opacity(0.45)
+                Color.black.opacity(0.55)
                     .mask(
                         Rectangle()
                             .overlay(
@@ -137,6 +172,8 @@ private struct CropCanvas: View {
                 cropOverlay(in: imageFrame)
                     .gesture(dragGesture(in: imageFrame))
 
+                scanBar(in: imageFrame)
+
                 ForEach(CropHandle.allCases, id: \.self) { handle in
                     handleView
                         .position(handle.position(in: viewRect(for: cropRect, imageFrame: imageFrame)))
@@ -148,18 +185,47 @@ private struct CropCanvas: View {
 
     private var handleView: some View {
         Circle()
-            .fill(Color.white)
+            .fill(CyberTheme.obsidian)
             .frame(width: 18, height: 18)
-            .overlay(Circle().stroke(Color.accentColor, lineWidth: 2))
+            .overlay(Circle().stroke(CyberTheme.cyan, lineWidth: 2))
+            .frame(width: CyberTheme.minTouch, height: CyberTheme.minTouch)
+            .contentShape(Rectangle())
     }
 
     private func cropOverlay(in imageFrame: CGRect) -> some View {
         let rect = viewRect(for: cropRect, imageFrame: imageFrame)
-        return RoundedRectangle(cornerRadius: 8)
-            .stroke(Color.white, lineWidth: 2)
-            .background(Color.white.opacity(0.04))
-            .frame(width: rect.width, height: rect.height)
-            .position(x: rect.midX, y: rect.midY)
+        return ZStack {
+            Rectangle()
+                .stroke(CyberTheme.cyan.opacity(0.45), lineWidth: 1)
+            CropReticleCorners()
+        }
+        .frame(width: rect.width, height: rect.height)
+        .position(x: rect.midX, y: rect.midY)
+    }
+
+    private func scanBar(in imageFrame: CGRect) -> some View {
+        let rect = viewRect(for: cropRect, imageFrame: imageFrame)
+        return Rectangle()
+            .fill(
+                LinearGradient(
+                    colors: [.clear, CyberTheme.cyan.opacity(0.85), .clear],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .frame(width: rect.width, height: 2)
+            .shadow(color: CyberTheme.cyan.opacity(0.7), radius: 6)
+            .position(x: rect.midX, y: rect.minY + max(scanOffset, 0) * rect.height)
+            .allowsHitTesting(false)
+            .onAppear {
+                guard !reduceMotion else {
+                    scanOffset = 0.5
+                    return
+                }
+                withAnimation(.linear(duration: 1.8).repeatForever(autoreverses: true)) {
+                    scanOffset = 1
+                }
+            }
     }
 
     private func dragGesture(in imageFrame: CGRect) -> some Gesture {
@@ -221,15 +287,44 @@ private struct CropCanvas: View {
     }
 }
 
+private struct CropReticleCorners: View {
+    private let length: CGFloat = 24
+    private let thickness: CGFloat = 3
+
+    var body: some View {
+        ZStack {
+            bracket.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            bracket.rotationEffect(.degrees(90)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            bracket.rotationEffect(.degrees(-90)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            bracket.rotationEffect(.degrees(180)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var bracket: some View {
+        ZStack(alignment: .topLeading) {
+            Rectangle()
+                .fill(CyberTheme.cyan)
+                .frame(width: length, height: thickness)
+            Rectangle()
+                .fill(CyberTheme.cyan)
+                .frame(width: thickness, height: length)
+        }
+        .frame(width: length, height: length, alignment: .topLeading)
+        .shadow(color: CyberTheme.cyan.opacity(0.9), radius: 4)
+    }
+}
+
 private enum CropHandle: CaseIterable {
     case topLeft, topRight, bottomLeft, bottomRight
 
     func position(in rect: CGRect) -> CGPoint {
+        let outset: CGFloat = 10
         switch self {
-        case .topLeft: return CGPoint(x: rect.minX, y: rect.minY)
-        case .topRight: return CGPoint(x: rect.maxX, y: rect.minY)
-        case .bottomLeft: return CGPoint(x: rect.minX, y: rect.maxY)
-        case .bottomRight: return CGPoint(x: rect.maxX, y: rect.maxY)
+        case .topLeft: return CGPoint(x: rect.minX - outset, y: rect.minY - outset)
+        case .topRight: return CGPoint(x: rect.maxX + outset, y: rect.minY - outset)
+        case .bottomLeft: return CGPoint(x: rect.minX - outset, y: rect.maxY + outset)
+        case .bottomRight: return CGPoint(x: rect.maxX + outset, y: rect.maxY + outset)
         }
     }
 

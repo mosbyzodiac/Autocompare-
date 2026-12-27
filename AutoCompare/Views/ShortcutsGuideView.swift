@@ -7,10 +7,17 @@ struct ShortcutsGuideView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("把截圖變成一鍵比價")
-                        .font(.title2.weight(.bold))
+                    HStack(spacing: 12) {
+                        CyberCatAvatar(size: 52)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("把截圖變成一鍵比價")
+                                .font(.title2.weight(.bold))
+                                .foregroundStyle(CyberTheme.textPrimary)
+                            CyberTelemetryLabel(text: "SHORTCUT LINK  ·  READY")
+                        }
+                    }
                     Text("小紅書作者關閉下載時，用系統截圖就能把畫面送進比價快拍。完成後會直接打開四平台比價視窗。")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CyberTheme.textSecondary)
 
                     step(number: 1, title: "打開「捷徑」App", detail: "點右上角 + 新增捷徑，名稱可設為「比價快拍」。")
                     step(number: 2, title: "加入「擷取螢幕截圖」", detail: "搜尋並加入系統動作「擷取螢幕截圖」。執行時會拍下目前畫面，不必先下載小紅書圖片。")
@@ -22,21 +29,27 @@ struct ShortcutsGuideView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("捷徑只要兩步")
                             .font(.headline)
+                            .foregroundStyle(CyberTheme.textPrimary)
                         Text("1. 擷取螢幕截圖\n2. 傳給比價快拍")
                             .font(.body.monospaced())
+                            .foregroundStyle(CyberTheme.cyan)
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .background(CyberTheme.slateRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
+                    .padding(14)
+                    .cyberCard()
                 }
                 .padding(20)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(CyberScreenBackground())
             .navigationTitle("捷徑設定")
             .navigationBarTitleDisplayMode(.inline)
+            .cyberScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("返回") { appState.route = .home }
+                        .frame(minHeight: CyberTheme.minTouch)
                 }
             }
         }
@@ -45,16 +58,20 @@ struct ShortcutsGuideView: View {
     private func step(number: Int, title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(number)")
-                .font(.headline)
-                .foregroundStyle(.white)
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(CyberTheme.obsidian)
                 .frame(width: 28, height: 28)
-                .background(Color.accentColor, in: Circle())
+                .background(CyberTheme.cyan, in: Circle())
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(CyberTheme.textPrimary)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(CyberTheme.textSecondary)
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .cyberCard()
     }
 }

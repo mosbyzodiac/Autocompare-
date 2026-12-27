@@ -18,6 +18,8 @@ struct RootView: View {
                 ShortcutsGuideView()
             }
         }
+        .preferredColorScheme(.dark)
+        .tint(CyberTheme.cyan)
         .animation(.easeInOut(duration: 0.2), value: appState.route)
     }
 }

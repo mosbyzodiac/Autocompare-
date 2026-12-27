@@ -20,25 +20,35 @@ struct ComparisonView: View {
                     onSave: { appState.saveCurrentComparison() }
                 )
             }
-            .background(Color(.systemGroupedBackground))
+            .background(CyberTheme.obsidian)
             .navigationTitle("四平台比價")
             .navigationBarTitleDisplayMode(.inline)
+            .cyberScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("返回") { appState.route = .home }
+                        .frame(minHeight: CyberTheme.minTouch)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("紀錄") { appState.route = .history }
+                        .frame(minHeight: CyberTheme.minTouch)
                 }
             }
             .overlay(alignment: .top) {
                 if let feedback {
                     Text(feedback)
                         .font(.footnote.weight(.semibold))
+                        .foregroundStyle(CyberTheme.textPrimary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .background(CyberTheme.slateRaised, in: Capsule())
+                        .overlay(Capsule().stroke(CyberTheme.cyan.opacity(0.5), lineWidth: 1))
                         .padding(.top, 8)
+                }
+            }
+            .onAppear {
+                if appState.expandPriceBarOnLaunch {
+                    isPriceBarExpanded = true
                 }
             }
         }
@@ -47,15 +57,22 @@ struct ComparisonView: View {
     private var searchBar: some View {
         HStack {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CyberTheme.cyan)
             TextField("商品關鍵字", text: $appState.searchQuery)
                 .textInputAutocapitalization(.never)
+                .foregroundStyle(CyberTheme.textPrimary)
                 .onSubmit { reloadAll() }
             Button("搜尋", action: reloadAll)
                 .font(.subheadline.weight(.semibold))
+                .foregroundStyle(CyberTheme.cyan)
+                .frame(minWidth: CyberTheme.minTouch, minHeight: CyberTheme.minTouch)
         }
-        .padding(10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, 10)
+        .background(CyberTheme.slate, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(CyberTheme.cyan.opacity(0.4), lineWidth: 1)
+        )
         .padding(.horizontal, 12)
         .padding(.top, 8)
     }
@@ -66,17 +83,26 @@ struct ComparisonView: View {
                 Button {
                     selectedPlatform = platform
                 } label: {
-                    Text(platform.shortName)
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(
-                            selectedPlatform == platform ? Color.accentColor : Color(.secondarySystemGroupedBackground),
-                            in: Capsule()
-                        )
-                        .foregroundStyle(selectedPlatform == platform ? Color.white : Color.primary)
+                    VStack(spacing: 4) {
+                        Text(platform.shortName)
+                            .font(.subheadline.weight(.semibold))
+                        Capsule()
+                            .fill(selectedPlatform == platform ? platform.neonAccent : Color.clear)
+                            .frame(height: 3)
+                    }
+                    .foregroundStyle(selectedPlatform == platform ? CyberTheme.textPrimary : CyberTheme.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: CyberTheme.minTouch)
+                    .background(
+                        selectedPlatform == platform ? CyberTheme.slateRaised : CyberTheme.slate,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(selectedPlatform == platform ? platform.neonAccent.opacity(0.9) : CyberTheme.hairline, lineWidth: 1)
+                    )
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(selectedPlatform == platform ? .isSelected : [])
             }
         }
         .padding(.horizontal, 12)
@@ -88,27 +114,47 @@ struct ComparisonView: View {
             Button {
                 copyImageAndOpenNativeApp()
             } label: {
-                Label("複製商品圖並跳原生 App 搜圖", systemImage: "camera.viewfinder")
+                Label("複製商品圖跳拍立淘", systemImage: "camera.viewfinder")
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .foregroundStyle(CyberTheme.obsidian)
+                    .frame(maxWidth: .infinity, minHeight: CyberTheme.minTouch)
+                    .padding(.horizontal, 10)
+                    .background(CyberTheme.cyan, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.plain)
 
             Button {
                 appState.webTabs.reload(selectedPlatform)
             } label: {
                 Image(systemName: "arrow.clockwise")
+                    .foregroundStyle(CyberTheme.cyan)
+                    .frame(width: CyberTheme.minTouch, height: CyberTheme.minTouch)
+                    .background(CyberTheme.slate, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(CyberTheme.cyan.opacity(0.45), lineWidth: 1)
+                    )
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
+            .accessibilityLabel("重新載入")
 
             Button {
                 let url = PlatformURLBuilder.searchURL(platform: selectedPlatform, query: appState.searchQuery)
                 UIApplication.shared.open(url)
             } label: {
                 Image(systemName: "safari")
+                    .foregroundStyle(CyberTheme.magenta)
+                    .frame(width: CyberTheme.minTouch, height: CyberTheme.minTouch)
+                    .background(CyberTheme.slate, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(CyberTheme.magenta.opacity(0.45), lineWidth: 1)
+                    )
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
+            .accessibilityLabel("在 Safari 開啟")
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
@@ -127,6 +173,10 @@ struct ComparisonView: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(CyberTheme.cyan.opacity(0.28), lineWidth: 1)
+        )
         .padding(.horizontal, 8)
     }
 
@@ -161,6 +211,17 @@ struct ComparisonView: View {
             if feedback == message {
                 feedback = nil
             }
+        }
+    }
+}
+
+extension ShoppingPlatform {
+    var neonAccent: Color {
+        switch self {
+        case .taobao: return CyberTheme.magenta
+        case .pinduoduo: return CyberTheme.amber
+        case .jd: return CyberTheme.cyan
+        case .xianyu: return CyberTheme.lime
         }
     }
 }
