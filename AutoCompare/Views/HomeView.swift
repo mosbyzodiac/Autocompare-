@@ -6,130 +6,98 @@ struct HomeView: View {
     @EnvironmentObject private var appState: AppState
     @State private var pickerItem: PhotosPickerItem?
     @State private var recentRecords: [ComparisonRecord] = []
+    @State private var showShortcuts = false
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    header
-                    actionStack
-                    recentHistory
+            Group {
+                if recentRecords.isEmpty {
+                    emptyHome
+                } else {
+                    historyHome
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 32)
             }
             .background(VercelTheme.canvas)
+            .navigationTitle("比價快拍")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("捷徑") { showShortcuts = true }
+                        .font(VercelTheme.body(.body, weight: .medium))
+                        .foregroundStyle(VercelTheme.inkStrong)
+                        .frame(minHeight: VercelTheme.minTouch)
+                }
+            }
             .vercelScreenChrome()
+            .sheet(isPresented: $showShortcuts) {
+                ShortcutsGuideView(isSheet: true)
+            }
         }
         .onAppear {
-            recentRecords = Array(appState.historyStore.load().prefix(4))
+            recentRecords = appState.historyStore.load()
         }
         .onChange(of: pickerItem) { _, newItem in
             Task { await importPickedItem(newItem) }
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(VercelTheme.ink)
-                    .frame(width: 28, height: 28)
-                    .overlay(
-                        Image(systemName: "rectangle.split.2x1")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                    )
-                    .accessibilityHidden(true)
-                Text("比價快拍")
-                    .font(VercelTheme.title(.largeTitle))
-                    .tracking(-0.6)
-                    .foregroundStyle(VercelTheme.ink)
-            }
-            Text("截圖小紅書商品，四平台快速比價")
+    private var emptyHome: some View {
+        VStack(spacing: 0) {
+            Spacer()
+            Text("選一張商品截圖，立即對比四平台價格")
                 .font(VercelTheme.body(.body))
                 .foregroundStyle(VercelTheme.secondary)
-        }
-        .padding(.top, 8)
-    }
-
-    private var actionStack: some View {
-        VStack(spacing: 10) {
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
             PhotosPicker(selection: $pickerItem, matching: .images) {
-                Text("從相簿選圖比價")
+                Text("選擇截圖")
                     .font(VercelTheme.body(.headline, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: VercelTheme.controlHeight)
                     .background(VercelTheme.ink, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
             }
-
-            Button("體驗範例商品") {
+            .padding(.horizontal, 24)
+            .padding(.top, 28)
+            Button("試用範例商品") {
                 appState.openCrop(with: SampleScreenshotFactory.makeDemoScreenshot())
             }
-            .buttonStyle(VercelSecondaryButtonStyle())
+            .font(VercelTheme.body(.body, weight: .medium))
+            .foregroundStyle(VercelTheme.secondary)
+            .frame(minHeight: VercelTheme.minTouch)
+            .padding(.top, 8)
             .accessibilityIdentifier("demoButton")
-
-            Button("設定捷徑") {
-                appState.route = .shortcuts
-            }
-            .buttonStyle(VercelSecondaryButtonStyle())
+            Spacer()
         }
     }
 
-    private var recentHistory: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("最近比價")
-                    .font(VercelTheme.body(.headline, weight: .semibold))
-                    .foregroundStyle(VercelTheme.inkStrong)
-                Spacer()
-                Button("全部") { appState.route = .history }
-                    .font(VercelTheme.body(.subheadline, weight: .medium))
-                    .foregroundStyle(VercelTheme.blue)
-                    .frame(minHeight: VercelTheme.minTouch)
+    private var historyHome: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(recentRecords) { record in
+                        Button {
+                            appState.reopen(record)
+                        } label: {
+                            HistorySummaryRow(record: record)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 20)
             }
 
-            if recentRecords.isEmpty {
-                Text("還沒有紀錄。完成一次比價後會出現在這裡。")
-                    .font(VercelTheme.body(.subheadline))
-                    .foregroundStyle(VercelTheme.secondary)
-                    .padding(.vertical, 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(alignment: .top) {
-                        Rectangle().fill(VercelTheme.hairline).frame(height: 1)
-                    }
-            } else {
-                ForEach(recentRecords) { record in
-                    Button {
-                        appState.reopen(record)
-                    } label: {
-                        HStack(alignment: .center, spacing: 12) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(record.keyword)
-                                    .font(VercelTheme.body(.body, weight: .medium))
-                                    .foregroundStyle(VercelTheme.inkStrong)
-                                    .lineLimit(1)
-                                if let lowest = record.lowestQuote {
-                                    Text("\(lowest.platform.shortName)  \(PriceCalculator.display(lowest.amount))")
-                                        .font(VercelTheme.mono(.caption))
-                                        .foregroundStyle(VercelTheme.secondary)
-                                }
-                            }
-                            Spacer()
-                            if record.lowestQuote != nil {
-                                LowestPriceBadge()
-                            }
-                        }
-                        .padding(.vertical, 14)
-                        .overlay(alignment: .top) {
-                            Rectangle().fill(VercelTheme.hairline).frame(height: 1)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
+            PhotosPicker(selection: $pickerItem, matching: .images) {
+                Text("選圖比價")
+                    .font(VercelTheme.body(.headline, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: VercelTheme.controlHeight)
+                    .background(VercelTheme.ink, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
+            .background(VercelTheme.canvas)
+            .overlay(alignment: .top) { Hairline() }
         }
     }
 
@@ -139,5 +107,47 @@ struct HomeView: View {
             appState.openCrop(with: image)
         }
         pickerItem = nil
+    }
+}
+
+struct HistorySummaryRow: View {
+    let record: ComparisonRecord
+
+    var body: some View {
+        HStack(spacing: 12) {
+            thumbnail
+            VStack(alignment: .leading, spacing: 3) {
+                Text(record.keyword)
+                    .font(VercelTheme.body(.body, weight: .medium))
+                    .foregroundStyle(VercelTheme.inkStrong)
+                    .lineLimit(1)
+                Text(record.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    .font(VercelTheme.body(.caption))
+                    .foregroundStyle(VercelTheme.secondary)
+            }
+            Spacer(minLength: 8)
+            if let lowest = record.lowestQuote {
+                Text(PriceCalculator.display(lowest.amount))
+                    .font(VercelTheme.mono(.body, weight: .semibold))
+                    .foregroundStyle(VercelTheme.ink)
+            }
+        }
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    @ViewBuilder
+    private var thumbnail: some View {
+        if let data = record.thumbnailJPEG, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        } else {
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(VercelTheme.surfaceAlt)
+                .frame(width: 48, height: 48)
+        }
     }
 }

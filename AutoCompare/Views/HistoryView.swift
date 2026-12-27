@@ -89,7 +89,7 @@ private struct HistoryRow: View {
                     }
                 }
                 if record.lowestQuote != nil {
-                    LowestPriceBadge()
+                    LowestPriceTag()
                 }
             }
         }

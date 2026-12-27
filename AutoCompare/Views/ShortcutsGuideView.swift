@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ShortcutsGuideView: View {
     @EnvironmentObject private var appState: AppState
+    @Environment(\.dismiss) private var dismiss
+    var isSheet = false
 
     var body: some View {
         NavigationStack {
@@ -32,10 +34,16 @@ struct ShortcutsGuideView: View {
             .vercelScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("返回") { appState.route = .home }
-                        .font(VercelTheme.body(.body, weight: .medium))
-                        .foregroundStyle(VercelTheme.inkStrong)
-                        .frame(minHeight: VercelTheme.minTouch)
+                    Button(isSheet ? "關閉" : "返回") {
+                        if isSheet {
+                            dismiss()
+                        } else {
+                            appState.route = .home
+                        }
+                    }
+                    .font(VercelTheme.body(.body, weight: .medium))
+                    .foregroundStyle(VercelTheme.inkStrong)
+                    .frame(minHeight: VercelTheme.minTouch)
                 }
             }
         }

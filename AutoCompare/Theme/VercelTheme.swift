@@ -14,9 +14,10 @@ enum VercelTheme {
     static let badgeFill = Color(red: 236 / 255, green: 253 / 255, blue: 245 / 255)
     static let badgeText = Color(red: 21 / 255, green: 128 / 255, blue: 61 / 255)
 
-    static let radius: CGFloat = 10
-    static let controlHeight: CGFloat = 48
+    static let radius: CGFloat = 12
+    static let controlHeight: CGFloat = 50
     static let minTouch: CGFloat = 44
+    static let hairlineWidth: CGFloat = 0.5
 
     static func title(_ style: Font.TextStyle = .title2) -> Font {
         .system(style, design: .default).weight(.semibold)
@@ -77,18 +78,21 @@ struct VercelSecondaryButtonStyle: ButtonStyle {
     }
 }
 
-struct LowestPriceBadge: View {
+struct LowestPriceTag: View {
     var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(VercelTheme.badgeText)
-                .frame(width: 6, height: 6)
-            Text("最低價")
-                .font(VercelTheme.body(.caption, weight: .semibold))
-        }
-        .foregroundStyle(VercelTheme.badgeText)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(VercelTheme.badgeFill, in: Capsule())
+        Text("最低")
+            .font(VercelTheme.body(.caption, weight: .semibold))
+            .foregroundStyle(VercelTheme.badgeText)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(VercelTheme.badgeFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+    }
+}
+
+struct Hairline: View {
+    var body: some View {
+        Rectangle()
+            .fill(VercelTheme.hairline)
+            .frame(height: VercelTheme.hairlineWidth)
     }
 }
