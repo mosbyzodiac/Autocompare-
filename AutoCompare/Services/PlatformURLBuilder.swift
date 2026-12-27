@@ -10,9 +10,9 @@ enum PlatformURLBuilder {
         case .pinduoduo:
             raw = "https://mobile.yangkeduo.com/search_result.html?search_key=\(encoded)"
         case .jd:
-            raw = "https://so.m.jd.com/ware/search.action?keyword=\(encoded)"
+            raw = "https://m.jd.com/search?keyword=\(encoded)"
         case .xianyu:
-            raw = "https://m.goofish.com/search?q=\(encoded)"
+            raw = "https://h5.m.goofish.com/app/idleFish-F2e/fish-mini-pha/search.html?keyword=\(encoded)"
         }
         return URL(string: raw)!
     }

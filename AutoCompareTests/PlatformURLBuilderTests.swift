@@ -24,17 +24,17 @@ final class PlatformURLBuilderTests: XCTestCase {
 
     func testJDSearchURLEncodesChineseQuery() {
         let url = PlatformURLBuilder.searchURL(platform: .jd, query: chineseQuery)
-        XCTAssertEqual(url.host, "so.m.jd.com")
-        XCTAssertTrue(url.absoluteString.contains("/ware/search.action"))
+        XCTAssertEqual(url.host, "m.jd.com")
+        XCTAssertTrue(url.absoluteString.contains("/search"))
         XCTAssertTrue(url.absoluteString.contains("keyword="))
         XCTAssertTrue(url.absoluteString.contains("%E7%84%A1%E7%B7%9A%E8%80%B3%E6%A9%9F"))
     }
 
     func testXianyuSearchURLEncodesChineseQuery() {
         let url = PlatformURLBuilder.searchURL(platform: .xianyu, query: chineseQuery)
-        XCTAssertEqual(url.host, "m.goofish.com")
-        XCTAssertTrue(url.absoluteString.contains("/search"))
-        XCTAssertTrue(url.absoluteString.contains("q="))
+        XCTAssertEqual(url.host, "h5.m.goofish.com")
+        XCTAssertTrue(url.absoluteString.contains("search.html"))
+        XCTAssertTrue(url.absoluteString.contains("keyword="))
         XCTAssertTrue(url.absoluteString.contains("%E7%84%A1%E7%B7%9A%E8%80%B3%E6%A9%9F"))
     }
 
