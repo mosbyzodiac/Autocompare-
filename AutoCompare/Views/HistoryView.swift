@@ -9,43 +9,55 @@ struct HistoryView: View {
         NavigationStack {
             Group {
                 if records.isEmpty {
-                    ContentUnavailableView(
-                        "還沒有比價紀錄",
-                        systemImage: "tray",
-                        description: Text("在比價頁記下四平台價格後，就會出現在這裡。")
-                    )
+                    VStack(spacing: 8) {
+                        Text("還沒有比價紀錄")
+                            .font(VercelTheme.title(.title3))
+                            .foregroundStyle(VercelTheme.inkStrong)
+                        Text("在比價頁記下四平台價格後，就會出現在這裡。")
+                            .font(VercelTheme.body(.subheadline))
+                            .foregroundStyle(VercelTheme.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(32)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    List {
-                        ForEach(records) { record in
-                            Button {
-                                appState.reopen(record)
-                            } label: {
-                                HistoryRow(record: record)
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(records) { record in
+                                Button {
+                                    appState.reopen(record)
+                                } label: {
+                                    HistoryRow(record: record)
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button("刪除", role: .destructive) {
+                                        try? appState.historyStore.delete(id: record.id)
+                                        records = appState.historyStore.load()
+                                    }
+                                }
                             }
                         }
-                        .onDelete(perform: delete)
+                        .padding(.horizontal, 20)
                     }
-                    .listStyle(.insetGrouped)
                 }
             }
+            .background(VercelTheme.canvas)
             .navigationTitle("比價紀錄")
             .navigationBarTitleDisplayMode(.inline)
+            .vercelScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("返回") { appState.route = .home }
+                        .font(VercelTheme.body(.body, weight: .medium))
+                        .foregroundStyle(VercelTheme.inkStrong)
+                        .frame(minHeight: VercelTheme.minTouch)
                 }
             }
             .onAppear {
                 records = appState.historyStore.load()
             }
         }
-    }
-
-    private func delete(at offsets: IndexSet) {
-        for index in offsets {
-            try? appState.historyStore.delete(id: records[index].id)
-        }
-        records = appState.historyStore.load()
     }
 }
 
@@ -55,35 +67,36 @@ private struct HistoryRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             thumbnail
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(record.keyword)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
+                    .font(VercelTheme.body(.body, weight: .semibold))
+                    .foregroundStyle(VercelTheme.inkStrong)
                     .lineLimit(2)
                 Text(record.createdAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(VercelTheme.mono(.caption))
+                    .foregroundStyle(VercelTheme.secondary)
                 HStack {
                     ForEach(record.prices) { quote in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(quote.platform.shortName)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .font(VercelTheme.body(.caption2))
+                                .foregroundStyle(VercelTheme.secondary)
                             Text(quote.priceText.isEmpty ? "—" : quote.priceText)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(record.lowestQuote?.platform == quote.platform ? Color.green : Color.primary)
+                                .font(VercelTheme.mono(.caption, weight: .semibold))
+                                .foregroundStyle(VercelTheme.inkStrong)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                if let lowest = record.lowestQuote {
-                    Text("全網最低價 \(lowest.platform.shortName) \(PriceCalculator.display(lowest.amount))")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.green)
+                if record.lowestQuote != nil {
+                    LowestPriceBadge()
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 14)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(VercelTheme.hairline).frame(height: 1)
+        }
     }
 
     @ViewBuilder
@@ -92,13 +105,20 @@ private struct HistoryRow: View {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
-                .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .frame(width: 52, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(VercelTheme.hairline, lineWidth: 1)
+                )
         } else {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(.tertiarySystemFill))
-                .frame(width: 56, height: 56)
-                .overlay(Image(systemName: "photo"))
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(VercelTheme.surface)
+                .frame(width: 52, height: 52)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(VercelTheme.hairline, lineWidth: 1)
+                )
         }
     }
 }

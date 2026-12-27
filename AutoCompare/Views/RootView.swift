@@ -18,6 +18,8 @@ struct RootView: View {
                 ShortcutsGuideView()
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: appState.route)
+        .preferredColorScheme(.light)
+        .tint(VercelTheme.blue)
+        .animation(.easeInOut(duration: 0.18), value: appState.route)
     }
 }

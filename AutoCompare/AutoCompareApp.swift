@@ -8,6 +8,7 @@ struct AutoCompareApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(appState)
+                .preferredColorScheme(.light)
                 .onOpenURL { url in
                     guard url.scheme == AppGroup.urlScheme else { return }
                     appState.consumePendingImportIfNeeded()

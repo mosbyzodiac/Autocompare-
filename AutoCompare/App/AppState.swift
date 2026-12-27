@@ -18,6 +18,7 @@ final class AppState: ObservableObject {
     @Published var prices: [PlatformPrice] = PlatformPrice.emptyQuotes()
     @Published var activeRecordID: UUID?
     @Published var bannerMessage: String?
+    @Published var expandPriceBarOnLaunch = false
 
     let historyStore: HistoryStore
     let webTabs = WebTabStore()
@@ -95,6 +96,7 @@ final class AppState: ObservableObject {
             webTabs.loadAll(query: searchQuery)
             route = .compare
             saveCurrentComparison()
+            expandPriceBarOnLaunch = arguments.contains("-AutoCompareExpandPriceBar")
         }
     }
 }
