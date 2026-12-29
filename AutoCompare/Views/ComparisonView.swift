@@ -16,6 +16,20 @@ struct ComparisonView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                Button {
+                    draftKeyword = appState.searchQuery
+                    isEditingKeyword = true
+                } label: {
+                    Text(appState.searchQuery)
+                        .font(.headline)
+                        .foregroundStyle(VercelTheme.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                }
+                .accessibilityLabel("編輯關鍵字")
                 platformTabs
                 webStack
                 bottomBar
@@ -31,46 +45,25 @@ struct ComparisonView: View {
                     } label: {
                         Image(systemName: "chevron.left")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(VercelTheme.inkStrong)
+                            .foregroundStyle(VercelTheme.ink)
                             .frame(width: VercelTheme.minTouch, height: VercelTheme.minTouch)
                     }
                     .accessibilityLabel("返回")
-                }
-                ToolbarItem(placement: .principal) {
-                    Button {
-                        draftKeyword = appState.searchQuery
-                        isEditingKeyword = true
-                    } label: {
-                        Text(appState.searchQuery)
-                            .font(VercelTheme.body(.subheadline, weight: .semibold))
-                            .foregroundStyle(VercelTheme.inkStrong)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .frame(maxWidth: 168)
-                    }
-                    .accessibilityLabel("編輯關鍵字")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("以圖搜圖") {
                         copyImageAndOpenNativeApp()
                     }
-                    .font(VercelTheme.body(.subheadline, weight: .medium))
-                    .foregroundStyle(VercelTheme.inkStrong)
+                    .font(.subheadline)
+                    .foregroundStyle(VercelTheme.ink)
                     .frame(minHeight: VercelTheme.minTouch)
                 }
             }
             .overlay(alignment: .top) {
                 if let feedback {
                     Text(feedback)
-                        .font(VercelTheme.body(.footnote, weight: .medium))
-                        .foregroundStyle(VercelTheme.inkStrong)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(VercelTheme.canvas)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(VercelTheme.hairline, lineWidth: VercelTheme.hairlineWidth)
-                        )
+                        .font(.footnote)
+                        .foregroundStyle(VercelTheme.ink)
                         .padding(.top, 8)
                 }
             }
@@ -111,7 +104,7 @@ struct ComparisonView: View {
                 } label: {
                     VStack(spacing: 8) {
                         Text(platform.shortName)
-                            .font(VercelTheme.body(.subheadline, weight: selectedPlatform == platform ? .semibold : .regular))
+                            .font(.subheadline.weight(selectedPlatform == platform ? .semibold : .regular))
                             .foregroundStyle(selectedPlatform == platform ? VercelTheme.ink : VercelTheme.secondary)
                         Rectangle()
                             .fill(selectedPlatform == platform ? VercelTheme.ink : Color.clear)
@@ -145,23 +138,24 @@ struct ComparisonView: View {
         HStack {
             if let lowest {
                 Text("最低 \(PriceCalculator.display(lowest.amount))")
-                    .font(VercelTheme.mono(.body, weight: .semibold))
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
                     .foregroundStyle(VercelTheme.ink)
             } else {
                 Text("尚無記價")
-                    .font(VercelTheme.body(.body))
+                    .font(.body)
                     .foregroundStyle(VercelTheme.secondary)
             }
             Spacer()
             Button("記價 / 看總表") {
                 showPriceSheet = true
             }
-            .font(VercelTheme.body(.subheadline, weight: .semibold))
-            .foregroundStyle(VercelTheme.inkStrong)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(VercelTheme.ink)
             .frame(minHeight: VercelTheme.minTouch)
             .accessibilityIdentifier("priceBarToggle")
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .frame(height: 48)
         .background(VercelTheme.canvas)
         .overlay(alignment: .top) { Hairline() }

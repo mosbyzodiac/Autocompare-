@@ -33,7 +33,6 @@
 		BA477B3177D352D0F25D9110 /* CompareScreenshotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E2C342C451D1F72DB20AE95 /* CompareScreenshotIntent.swift */; };
 		CC876F165F37BF9D0203E210 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C1716E279F0151D9E7B4BBD7 /* Assets.xcassets */; };
 		D2942D0855F263B8E2C200F0 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6356A26125706557AC5B852A /* HistoryStore.swift */; };
-		D3E92C610C5E5B29493ADF94 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50E3B36AE1ECA356F51F44B /* HistoryView.swift */; };
 		D83030A031A9158C4D15A56C /* ComparisonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478F7644971C766920079424 /* ComparisonView.swift */; };
 		DBEF5551BD077FCE14EC7073 /* PlatformURLBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E05CAD916C9C2B8D360E69 /* PlatformURLBuilderTests.swift */; };
 		DC883DD77D1D37F17BF5C25F /* ShortcutsGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77631546BBBAD2DA1E0AC2F1 /* ShortcutsGuideView.swift */; };
@@ -110,7 +109,6 @@
 		D6E3E36471F7AA1EC66BA9EF /* PriceCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceCalculator.swift; sourceTree = "<group>"; };
 		DBC32A3A45B9709F40679444 /* PriceComparisonBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceComparisonBar.swift; sourceTree = "<group>"; };
 		DF4B62A8CB99041A59D4247C /* KeywordExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordExtractor.swift; sourceTree = "<group>"; };
-		E50E3B36AE1ECA356F51F44B /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		E9EC4F30F506F374A4B95872 /* SampleScreenshotFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleScreenshotFactory.swift; sourceTree = "<group>"; };
 		FEC843166A1793951B0CF75C /* PlatformURLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformURLBuilder.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -135,7 +133,6 @@
 			children = (
 				478F7644971C766920079424 /* ComparisonView.swift */,
 				D59E19A42D8E19A54426CA02 /* CropperView.swift */,
-				E50E3B36AE1ECA356F51F44B /* HistoryView.swift */,
 				373950F4401B6B3CFE55A542 /* HomeView.swift */,
 				33F7F58063AF6F2A05C7DAE4 /* PlatformWebView.swift */,
 				DBC32A3A45B9709F40679444 /* PriceComparisonBar.swift */,
@@ -395,7 +392,6 @@
 				D83030A031A9158C4D15A56C /* ComparisonView.swift in Sources */,
 				5A2C240089B28B93D7F7E244 /* CropperView.swift in Sources */,
 				D2942D0855F263B8E2C200F0 /* HistoryStore.swift in Sources */,
-				D3E92C610C5E5B29493ADF94 /* HistoryView.swift in Sources */,
 				6DD7A02C7CFCDDDB874E12E6 /* HomeView.swift in Sources */,
 				20D28661FCDF54F41651EF01 /* KeywordExtractor.swift in Sources */,
 				764F2FEEE6D00F0526F4D230 /* OCRService.swift in Sources */,

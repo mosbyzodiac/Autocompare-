@@ -23,14 +23,13 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("捷徑") { showShortcuts = true }
-                        .font(VercelTheme.body(.body, weight: .medium))
-                        .foregroundStyle(VercelTheme.inkStrong)
+                        .foregroundStyle(VercelTheme.ink)
                         .frame(minHeight: VercelTheme.minTouch)
                 }
             }
             .vercelScreenChrome()
             .sheet(isPresented: $showShortcuts) {
-                ShortcutsGuideView(isSheet: true)
+                ShortcutsGuideView()
             }
         }
         .onAppear {
@@ -44,24 +43,15 @@ struct HomeView: View {
     private var emptyHome: some View {
         VStack(spacing: 0) {
             Spacer()
-            Text("選一張商品截圖，立即對比四平台價格")
-                .font(VercelTheme.body(.body))
-                .foregroundStyle(VercelTheme.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
             PhotosPicker(selection: $pickerItem, matching: .images) {
                 Text("選擇截圖")
-                    .font(VercelTheme.body(.headline, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: VercelTheme.controlHeight)
-                    .background(VercelTheme.ink, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
             }
+            .buttonStyle(VercelPrimaryButtonStyle())
             .padding(.horizontal, 24)
-            .padding(.top, 28)
             Button("試用範例商品") {
                 appState.openCrop(with: SampleScreenshotFactory.makeDemoScreenshot())
             }
-            .font(VercelTheme.body(.body, weight: .medium))
+            .font(.body)
             .foregroundStyle(VercelTheme.secondary)
             .frame(minHeight: VercelTheme.minTouch)
             .padding(.top, 8)
@@ -81,21 +71,23 @@ struct HomeView: View {
                             HistorySummaryRow(record: record)
                         }
                         .buttonStyle(.plain)
+                        .contextMenu {
+                            Button("刪除", role: .destructive) {
+                                try? appState.historyStore.delete(id: record.id)
+                                recentRecords = appState.historyStore.load()
+                            }
+                        }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
             }
 
             PhotosPicker(selection: $pickerItem, matching: .images) {
                 Text("選圖比價")
-                    .font(VercelTheme.body(.headline, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: VercelTheme.controlHeight)
-                    .background(VercelTheme.ink, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
+            .buttonStyle(VercelPrimaryButtonStyle())
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .background(VercelTheme.canvas)
             .overlay(alignment: .top) { Hairline() }
         }
@@ -116,19 +108,20 @@ struct HistorySummaryRow: View {
     var body: some View {
         HStack(spacing: 12) {
             thumbnail
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(record.keyword)
-                    .font(VercelTheme.body(.body, weight: .medium))
-                    .foregroundStyle(VercelTheme.inkStrong)
-                    .lineLimit(1)
+                    .font(.body)
+                    .foregroundStyle(VercelTheme.ink)
+                    .lineLimit(2)
                 Text(record.createdAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(VercelTheme.body(.caption))
+                    .font(.caption)
                     .foregroundStyle(VercelTheme.secondary)
             }
             Spacer(minLength: 8)
             if let lowest = record.lowestQuote {
                 Text(PriceCalculator.display(lowest.amount))
-                    .font(VercelTheme.mono(.body, weight: .semibold))
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
                     .foregroundStyle(VercelTheme.ink)
             }
         }
@@ -143,10 +136,10 @@ struct HistorySummaryRow: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
         } else {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(VercelTheme.surfaceAlt)
+            RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous)
+                .fill(VercelTheme.fill)
                 .frame(width: 48, height: 48)
         }
     }

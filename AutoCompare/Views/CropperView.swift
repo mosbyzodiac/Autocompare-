@@ -7,7 +7,6 @@ struct CropperView: View {
     @State private var keywords: [String] = []
     @State private var searchText = ""
     @State private var isRecognizing = false
-    @State private var ocrText = ""
 
     var body: some View {
         NavigationStack {
@@ -16,7 +15,7 @@ struct CropperView: View {
                     if let image = appState.sourceImage {
                         CropCanvas(image: image, cropRect: $cropRect)
                             .frame(height: proxy.size.height * 0.60)
-                            .background(Color(red: 247 / 255, green: 247 / 255, blue: 247 / 255))
+                            .background(VercelTheme.fill)
                     }
 
                     ocrPanel
@@ -33,7 +32,7 @@ struct CropperView: View {
                     } label: {
                         Image(systemName: "chevron.left")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(VercelTheme.inkStrong)
+                            .foregroundStyle(VercelTheme.ink)
                             .frame(width: VercelTheme.minTouch, height: VercelTheme.minTouch)
                     }
                     .accessibilityLabel("返回")
@@ -42,7 +41,7 @@ struct CropperView: View {
                     Button("重新辨識") {
                         Task { await recognize() }
                     }
-                    .font(VercelTheme.body(.body, weight: .medium))
+                    .font(.body)
                     .foregroundStyle(VercelTheme.secondary)
                     .disabled(isRecognizing)
                     .frame(minHeight: VercelTheme.minTouch)
@@ -59,31 +58,29 @@ struct CropperView: View {
     }
 
     private var ocrPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(VercelTheme.secondary)
-                TextField("搜尋商品", text: $searchText)
-                    .font(VercelTheme.body(.body))
-                    .foregroundStyle(VercelTheme.inkStrong)
+                TextField("搜尋商品", text: $searchText, axis: .vertical)
+                    .font(.body)
+                    .foregroundStyle(VercelTheme.ink)
+                    .lineLimit(1...3)
                     .accessibilityIdentifier("searchField")
                 if isRecognizing {
                     ProgressView()
                         .tint(VercelTheme.ink)
                 } else if !searchText.isEmpty {
-                    Button {
+                    Button("清除") {
                         searchText = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(VercelTheme.muted)
-                            .frame(width: VercelTheme.minTouch, height: VercelTheme.minTouch)
                     }
-                    .accessibilityLabel("清除")
+                    .font(.subheadline)
+                    .foregroundStyle(VercelTheme.secondary)
+                    .frame(minHeight: VercelTheme.minTouch)
                 }
             }
             .padding(.leading, 12)
+            .padding(.trailing, 8)
             .frame(minHeight: VercelTheme.controlHeight)
-            .background(VercelTheme.surfaceAlt, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(VercelTheme.fill, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
 
             if !alternateKeywords.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -92,11 +89,11 @@ struct CropperView: View {
                             Button(keyword) {
                                 searchText = keyword
                             }
-                            .font(VercelTheme.body(.subheadline))
-                            .foregroundStyle(VercelTheme.inkStrong)
+                            .font(.subheadline)
+                            .foregroundStyle(VercelTheme.ink)
                             .padding(.horizontal, 12)
-                            .frame(minHeight: 36)
-                            .background(VercelTheme.surfaceAlt, in: Capsule())
+                            .frame(minHeight: VercelTheme.minTouch)
+                            .background(VercelTheme.fill, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
                         }
                     }
                 }
@@ -112,7 +109,7 @@ struct CropperView: View {
             .opacity(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.4 : 1)
             .accessibilityIdentifier("startCompareButton")
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.top, 16)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -125,7 +122,6 @@ struct CropperView: View {
         let cropped = image.cropped(normalizedRect: cropRect) ?? image
         appState.croppedImage = cropped
         let text = await OCRService.recognizeText(in: cropped)
-        ocrText = text
         keywords = KeywordExtractor.extract(from: text)
         if searchText.isEmpty {
             searchText = KeywordExtractor.primaryQuery(from: text)
