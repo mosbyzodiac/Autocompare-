@@ -14,6 +14,7 @@
 		28B9C93F68F8E48330385AE8 /* SharedImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3B61CBAB30C570CFC55BF7 /* SharedImportStore.swift */; };
 		28FCBC6043FDDBA7C8143D29 /* PriceComparisonBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC32A3A45B9709F40679444 /* PriceComparisonBar.swift */; };
 		2AF4AB18DD0AAF54F5B38FA1 /* PriceCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E3E36471F7AA1EC66BA9EF /* PriceCalculator.swift */; };
+		B7C3E91A4F2D48A0B6E15C11 /* VercelTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C3E91A4F2D48A0B6E15C12 /* VercelTheme.swift */; };
 		3FB88ACB8C70020A6FDD0F4E /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ABE7F219188CDF66E02483C /* AppGroup.swift */; };
 		4776C1E7DC639BE78D5E9BD8 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C87CD8442A9BEA651B72B53 /* ShareViewController.swift */; };
 		5A2C240089B28B93D7F7E244 /* CropperView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59E19A42D8E19A54426CA02 /* CropperView.swift */; };
@@ -32,7 +33,6 @@
 		BA477B3177D352D0F25D9110 /* CompareScreenshotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E2C342C451D1F72DB20AE95 /* CompareScreenshotIntent.swift */; };
 		CC876F165F37BF9D0203E210 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C1716E279F0151D9E7B4BBD7 /* Assets.xcassets */; };
 		D2942D0855F263B8E2C200F0 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6356A26125706557AC5B852A /* HistoryStore.swift */; };
-		D3E92C610C5E5B29493ADF94 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E50E3B36AE1ECA356F51F44B /* HistoryView.swift */; };
 		D83030A031A9158C4D15A56C /* ComparisonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478F7644971C766920079424 /* ComparisonView.swift */; };
 		DBEF5551BD077FCE14EC7073 /* PlatformURLBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E05CAD916C9C2B8D360E69 /* PlatformURLBuilderTests.swift */; };
 		DC883DD77D1D37F17BF5C25F /* ShortcutsGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77631546BBBAD2DA1E0AC2F1 /* ShortcutsGuideView.swift */; };
@@ -101,6 +101,7 @@
 		B886ECF4DB605EFFE3FDDC41 /* AutoCompareShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = AutoCompareShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE5A3F02E9CDE8D990FEF701 /* HistoryStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStoreTests.swift; sourceTree = "<group>"; };
 		C1716E279F0151D9E7B4BBD7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B7C3E91A4F2D48A0B6E15C12 /* VercelTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VercelTheme.swift; sourceTree = "<group>"; };
 		C8B000CD043111FFA94839EE /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		C9577B923E2C510E6C7648A3 /* AutoCompareApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoCompareApp.swift; sourceTree = "<group>"; };
 		CD2158FAE109DCBAE418BD65 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -108,7 +109,6 @@
 		D6E3E36471F7AA1EC66BA9EF /* PriceCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceCalculator.swift; sourceTree = "<group>"; };
 		DBC32A3A45B9709F40679444 /* PriceComparisonBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceComparisonBar.swift; sourceTree = "<group>"; };
 		DF4B62A8CB99041A59D4247C /* KeywordExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeywordExtractor.swift; sourceTree = "<group>"; };
-		E50E3B36AE1ECA356F51F44B /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		E9EC4F30F506F374A4B95872 /* SampleScreenshotFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleScreenshotFactory.swift; sourceTree = "<group>"; };
 		FEC843166A1793951B0CF75C /* PlatformURLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformURLBuilder.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -133,7 +133,6 @@
 			children = (
 				478F7644971C766920079424 /* ComparisonView.swift */,
 				D59E19A42D8E19A54426CA02 /* CropperView.swift */,
-				E50E3B36AE1ECA356F51F44B /* HistoryView.swift */,
 				373950F4401B6B3CFE55A542 /* HomeView.swift */,
 				33F7F58063AF6F2A05C7DAE4 /* PlatformWebView.swift */,
 				DBC32A3A45B9709F40679444 /* PriceComparisonBar.swift */,
@@ -152,6 +151,7 @@
 				4E32A2BDFAD92F69E159DCC7 /* Intents */,
 				B857E2C0046EC14C8DB5E790 /* Models */,
 				88727CA0B826E7A226FD33C9 /* Services */,
+				B7C3E91A4F2D48A0B6E15C13 /* Theme */,
 				22F900C76DC399AF9E68FEAE /* Views */,
 			);
 			path = AutoCompare;
@@ -239,6 +239,14 @@
 				8E86EE0F98B476BDAED71CA5 /* WebKit.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		B7C3E91A4F2D48A0B6E15C13 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				B7C3E91A4F2D48A0B6E15C12 /* VercelTheme.swift */,
+			);
+			path = Theme;
 			sourceTree = "<group>";
 		};
 		E95849888AD7F7B6E733AA53 /* App */ = {
@@ -384,7 +392,6 @@
 				D83030A031A9158C4D15A56C /* ComparisonView.swift in Sources */,
 				5A2C240089B28B93D7F7E244 /* CropperView.swift in Sources */,
 				D2942D0855F263B8E2C200F0 /* HistoryStore.swift in Sources */,
-				D3E92C610C5E5B29493ADF94 /* HistoryView.swift in Sources */,
 				6DD7A02C7CFCDDDB874E12E6 /* HomeView.swift in Sources */,
 				20D28661FCDF54F41651EF01 /* KeywordExtractor.swift in Sources */,
 				764F2FEEE6D00F0526F4D230 /* OCRService.swift in Sources */,
@@ -397,6 +404,7 @@
 				8F0300D312D3785FC64B97FE /* SharedImportStore.swift in Sources */,
 				E9DD1EF139E271603EB2A094 /* ShoppingPlatform.swift in Sources */,
 				DC883DD77D1D37F17BF5C25F /* ShortcutsGuideView.swift in Sources */,
+				B7C3E91A4F2D48A0B6E15C11 /* VercelTheme.swift in Sources */,
 				6B48A5A20CCE6B56D4519525 /* WebTabStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -4,114 +4,119 @@ import UIKit
 struct ComparisonView: View {
     @EnvironmentObject private var appState: AppState
     @State private var selectedPlatform: ShoppingPlatform = .taobao
-    @State private var isPriceBarExpanded = false
+    @State private var showPriceSheet = false
+    @State private var isEditingKeyword = false
+    @State private var draftKeyword = ""
     @State private var feedback: String?
+
+    private var lowest: PriceCalculator.LowestQuote? {
+        PriceCalculator.lowestQuote(in: appState.prices)
+    }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                searchBar
+                Button {
+                    draftKeyword = appState.searchQuery
+                    isEditingKeyword = true
+                } label: {
+                    Text(appState.searchQuery)
+                        .font(.headline)
+                        .foregroundStyle(VercelTheme.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                }
+                .accessibilityLabel("編輯關鍵字")
                 platformTabs
-                actionRow
                 webStack
-                PriceComparisonBar(
-                    prices: $appState.prices,
-                    isExpanded: $isPriceBarExpanded,
-                    onSave: { appState.saveCurrentComparison() }
-                )
+                bottomBar
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("四平台比價")
+            .background(VercelTheme.canvas)
             .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
+            .vercelScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("返回") { appState.route = .home }
+                    Button {
+                        appState.route = .home
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(VercelTheme.ink)
+                            .frame(width: VercelTheme.minTouch, height: VercelTheme.minTouch)
+                    }
+                    .accessibilityLabel("返回")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("紀錄") { appState.route = .history }
+                    Button("以圖搜圖") {
+                        copyImageAndOpenNativeApp()
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(VercelTheme.ink)
+                    .frame(minHeight: VercelTheme.minTouch)
                 }
             }
             .overlay(alignment: .top) {
                 if let feedback {
                     Text(feedback)
-                        .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .font(.footnote)
+                        .foregroundStyle(VercelTheme.ink)
                         .padding(.top, 8)
+                }
+            }
+            .sheet(isPresented: $showPriceSheet) {
+                PriceSheet(
+                    prices: $appState.prices,
+                    onSave: {
+                        appState.saveCurrentComparison()
+                        showPriceSheet = false
+                    }
+                )
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+            }
+            .alert("編輯關鍵字", isPresented: $isEditingKeyword) {
+                TextField("商品關鍵字", text: $draftKeyword)
+                Button("取消", role: .cancel) {}
+                Button("搜尋") {
+                    let query = draftKeyword.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !query.isEmpty else { return }
+                    appState.searchQuery = query
+                    appState.webTabs.loadAll(query: query)
+                }
+            }
+            .onAppear {
+                if appState.expandPriceBarOnLaunch {
+                    showPriceSheet = true
                 }
             }
         }
     }
 
-    private var searchBar: some View {
-        HStack {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-            TextField("商品關鍵字", text: $appState.searchQuery)
-                .textInputAutocapitalization(.never)
-                .onSubmit { reloadAll() }
-            Button("搜尋", action: reloadAll)
-                .font(.subheadline.weight(.semibold))
-        }
-        .padding(10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
-    }
-
     private var platformTabs: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 0) {
             ForEach(ShoppingPlatform.allCases) { platform in
                 Button {
                     selectedPlatform = platform
                 } label: {
-                    Text(platform.shortName)
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(
-                            selectedPlatform == platform ? Color.accentColor : Color(.secondarySystemGroupedBackground),
-                            in: Capsule()
-                        )
-                        .foregroundStyle(selectedPlatform == platform ? Color.white : Color.primary)
+                    VStack(spacing: 8) {
+                        Text(platform.shortName)
+                            .font(.subheadline.weight(selectedPlatform == platform ? .semibold : .regular))
+                            .foregroundStyle(selectedPlatform == platform ? VercelTheme.ink : VercelTheme.secondary)
+                        Rectangle()
+                            .fill(selectedPlatform == platform ? VercelTheme.ink : Color.clear)
+                            .frame(height: 2)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: VercelTheme.minTouch)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(selectedPlatform == platform ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-    }
-
-    private var actionRow: some View {
-        HStack(spacing: 8) {
-            Button {
-                copyImageAndOpenNativeApp()
-            } label: {
-                Label("複製商品圖並跳原生 App 搜圖", systemImage: "camera.viewfinder")
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .buttonStyle(.borderedProminent)
-
-            Button {
-                appState.webTabs.reload(selectedPlatform)
-            } label: {
-                Image(systemName: "arrow.clockwise")
-            }
-            .buttonStyle(.bordered)
-
-            Button {
-                let url = PlatformURLBuilder.searchURL(platform: selectedPlatform, query: appState.searchQuery)
-                UIApplication.shared.open(url)
-            } label: {
-                Image(systemName: "safari")
-            }
-            .buttonStyle(.bordered)
-        }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 8)
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
     private var webStack: some View {
@@ -126,12 +131,34 @@ struct ComparisonView: View {
                 .allowsHitTesting(selectedPlatform == platform)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func reloadAll() {
-        appState.webTabs.loadAll(query: appState.searchQuery)
+    private var bottomBar: some View {
+        HStack {
+            if let lowest {
+                Text("最低 \(PriceCalculator.display(lowest.amount))")
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(VercelTheme.ink)
+            } else {
+                Text("尚無記價")
+                    .font(.body)
+                    .foregroundStyle(VercelTheme.secondary)
+            }
+            Spacer()
+            Button("記價 / 看總表") {
+                showPriceSheet = true
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(VercelTheme.ink)
+            .frame(minHeight: VercelTheme.minTouch)
+            .accessibilityIdentifier("priceBarToggle")
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 48)
+        .background(VercelTheme.canvas)
+        .overlay(alignment: .top) { Hairline() }
     }
 
     private func copyImageAndOpenNativeApp() {

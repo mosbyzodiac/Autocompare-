@@ -5,148 +5,92 @@ import UIKit
 struct HomeView: View {
     @EnvironmentObject private var appState: AppState
     @State private var pickerItem: PhotosPickerItem?
+    @State private var recentRecords: [ComparisonRecord] = []
+    @State private var showShortcuts = false
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    header
-                    demoButton
-                    importRow
-                    shortcutsCard
-                    historyCard
-                    platformRow
+            Group {
+                if recentRecords.isEmpty {
+                    emptyHome
+                } else {
+                    historyHome
                 }
-                .padding(20)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(VercelTheme.canvas)
             .navigationTitle("比價快拍")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("捷徑") { showShortcuts = true }
+                        .foregroundStyle(VercelTheme.ink)
+                        .frame(minHeight: VercelTheme.minTouch)
+                }
+            }
+            .vercelScreenChrome()
+            .sheet(isPresented: $showShortcuts) {
+                ShortcutsGuideView()
+            }
+        }
+        .onAppear {
+            recentRecords = appState.historyStore.load()
         }
         .onChange(of: pickerItem) { _, newItem in
             Task { await importPickedItem(newItem) }
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("截一張圖，立刻比四個平台")
-                .font(.title2.weight(.bold))
-            Text("適合小紅書關閉下載的筆記。擷取畫面後會直接進入裁切、辨識，並打開淘寶／天貓、拼多多、京東、閒魚比價頁。")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var demoButton: some View {
-        Button {
-            appState.openCrop(with: SampleScreenshotFactory.makeDemoScreenshot())
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "sparkles.rectangle.stack")
-                    .font(.title2)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("範例截圖體驗")
-                        .font(.headline)
-                    Text("模擬器也能立刻走完裁切、OCR 與四平台比價")
-                        .font(.caption)
-                        .opacity(0.9)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-            }
-            .foregroundStyle(.white)
-            .padding(18)
-            .background(
-                LinearGradient(
-                    colors: [Color.accentColor, Color.accentColor.opacity(0.78)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                in: RoundedRectangle(cornerRadius: 20, style: .continuous)
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("demoButton")
-    }
-
-    private var importRow: some View {
-        PhotosPicker(selection: $pickerItem, matching: .images) {
-            Label("從相簿匯入截圖", systemImage: "photo.on.rectangle")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-    }
-
-    private var shortcutsCard: some View {
-        Button {
-            appState.route = .shortcuts
-        } label: {
-            card(
-                title: "一鍵截圖捷徑",
-                subtitle: "設定「擷取螢幕截圖 → 傳給比價快拍」，綁定背面輕點或動作按鈕。",
-                systemImage: "hand.tap.fill"
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var historyCard: some View {
-        Button {
-            appState.route = .history
-        } label: {
-            card(
-                title: "比價紀錄",
-                subtitle: "查看已記錄的四平台價格、最低價與價差。",
-                systemImage: "clock.arrow.circlepath"
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var platformRow: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("支援平台")
-                .font(.headline)
-            HStack(spacing: 10) {
-                ForEach(ShoppingPlatform.allCases) { platform in
-                    VStack(spacing: 8) {
-                        Image(systemName: platform.symbolName)
-                            .font(.title3)
-                        Text(platform.shortName)
-                            .font(.caption.weight(.semibold))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-            }
-        }
-    }
-
-    private func card(title: String, subtitle: String, systemImage: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: systemImage)
-                .font(.title3)
-                .foregroundStyle(Color.accentColor)
-                .frame(width: 28)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.leading)
-            }
+    private var emptyHome: some View {
+        VStack(spacing: 0) {
             Spacer()
-            Image(systemName: "chevron.right")
-                .foregroundStyle(.tertiary)
+            PhotosPicker(selection: $pickerItem, matching: .images) {
+                Text("選擇截圖")
+            }
+            .buttonStyle(VercelPrimaryButtonStyle())
+            .padding(.horizontal, 24)
+            Button("試用範例商品") {
+                appState.openCrop(with: SampleScreenshotFactory.makeDemoScreenshot())
+            }
+            .font(.body)
+            .foregroundStyle(VercelTheme.secondary)
+            .frame(minHeight: VercelTheme.minTouch)
+            .padding(.top, 8)
+            .accessibilityIdentifier("demoButton")
+            Spacer()
         }
-        .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var historyHome: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(recentRecords) { record in
+                        Button {
+                            appState.reopen(record)
+                        } label: {
+                            HistorySummaryRow(record: record)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button("刪除", role: .destructive) {
+                                try? appState.historyStore.delete(id: record.id)
+                                recentRecords = appState.historyStore.load()
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+
+            PhotosPicker(selection: $pickerItem, matching: .images) {
+                Text("選圖比價")
+            }
+            .buttonStyle(VercelPrimaryButtonStyle())
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(VercelTheme.canvas)
+            .overlay(alignment: .top) { Hairline() }
+        }
     }
 
     private func importPickedItem(_ item: PhotosPickerItem?) async {
@@ -155,5 +99,48 @@ struct HomeView: View {
             appState.openCrop(with: image)
         }
         pickerItem = nil
+    }
+}
+
+struct HistorySummaryRow: View {
+    let record: ComparisonRecord
+
+    var body: some View {
+        HStack(spacing: 12) {
+            thumbnail
+            VStack(alignment: .leading, spacing: 4) {
+                Text(record.keyword)
+                    .font(.body)
+                    .foregroundStyle(VercelTheme.ink)
+                    .lineLimit(2)
+                Text(record.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    .font(.caption)
+                    .foregroundStyle(VercelTheme.secondary)
+            }
+            Spacer(minLength: 8)
+            if let lowest = record.lowestQuote {
+                Text(PriceCalculator.display(lowest.amount))
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(VercelTheme.ink)
+            }
+        }
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    @ViewBuilder
+    private var thumbnail: some View {
+        if let data = record.thumbnailJPEG, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
+        } else {
+            RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous)
+                .fill(VercelTheme.fill)
+                .frame(width: 48, height: 48)
+        }
     }
 }

@@ -1,60 +1,52 @@
 import SwiftUI
 
 struct ShortcutsGuideView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("把截圖變成一鍵比價")
-                        .font(.title2.weight(.bold))
-                    Text("小紅書作者關閉下載時，用系統截圖就能把畫面送進比價快拍。完成後會直接打開四平台比價視窗。")
-                        .foregroundStyle(.secondary)
-
-                    step(number: 1, title: "打開「捷徑」App", detail: "點右上角 + 新增捷徑，名稱可設為「比價快拍」。")
-                    step(number: 2, title: "加入「擷取螢幕截圖」", detail: "搜尋並加入系統動作「擷取螢幕截圖」。執行時會拍下目前畫面，不必先下載小紅書圖片。")
-                    step(number: 3, title: "加入「傳給比價快拍」", detail: "搜尋比價快拍的動作「傳給比價快拍」，把上一步的截圖接到這個動作。確認「執行時打開 App」已開啟。")
-                    step(number: 4, title: "綁定背面輕點", detail: "到設定 → 輔助使用 → 觸控 → 背面輕點 → 點兩下或點三下，選擇剛做好的捷徑。")
-                    step(number: 5, title: "或綁定動作按鈕", detail: "iPhone 15 Pro 以後：設定 → 動作按鈕 → 捷徑 → 選擇「比價快拍」。之後在小紅書筆記頁按一下就能截圖比價。")
-                    step(number: 6, title: "也可以用分享延伸功能", detail: "截圖預覽或相簿分享時，選擇「比價快拍」，App 會以 autocompare://import 開啟並進入裁切流程。")
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("捷徑只要兩步")
-                            .font(.headline)
-                        Text("1. 擷取螢幕截圖\n2. 傳給比價快拍")
-                            .font(.body.monospaced())
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    step(1, "打開「捷徑」App", "點右上角 +，名稱可設為「比價快拍」。")
+                    step(2, "加入「擷取螢幕截圖」", "搜尋並加入系統動作「擷取螢幕截圖」。")
+                    step(3, "加入「傳給比價快拍」", "把截圖接到這個動作，並打開「執行時打開 App」。")
+                    step(4, "綁定背面輕點", "設定 → 輔助使用 → 觸控 → 背面輕點。")
+                    step(5, "或綁定動作按鈕", "iPhone 15 Pro 以後可把動作按鈕設成這個捷徑。")
+                    step(6, "或用分享延伸功能", "截圖預覽或相簿分享時選擇「比價快拍」。")
                 }
-                .padding(20)
+                .padding(.horizontal, 16)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("捷徑設定")
+            .background(VercelTheme.canvas)
+            .navigationTitle("捷徑")
             .navigationBarTitleDisplayMode(.inline)
+            .vercelScreenChrome()
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("返回") { appState.route = .home }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("關閉") { dismiss() }
+                        .foregroundStyle(VercelTheme.ink)
+                        .frame(minHeight: VercelTheme.minTouch)
                 }
             }
         }
     }
 
-    private func step(number: Int, title: String, detail: String) -> some View {
+    private func step(_ number: Int, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(number)")
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
-                .background(Color.accentColor, in: Circle())
+                .font(.body.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(VercelTheme.ink)
+                .frame(width: 16, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(VercelTheme.ink)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(VercelTheme.secondary)
             }
         }
-        .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.vertical, 16)
+        .overlay(alignment: .bottom) { Hairline() }
     }
 }

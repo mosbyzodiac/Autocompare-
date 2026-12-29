@@ -12,12 +12,9 @@ struct RootView: View {
                 CropperView()
             case .compare:
                 ComparisonView()
-            case .history:
-                HistoryView()
-            case .shortcuts:
-                ShortcutsGuideView()
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: appState.route)
+        .preferredColorScheme(.light)
+        .tint(VercelTheme.ink)
     }
 }

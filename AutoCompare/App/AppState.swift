@@ -7,8 +7,6 @@ final class AppState: ObservableObject {
         case home
         case crop
         case compare
-        case history
-        case shortcuts
     }
 
     @Published var route: Route = .home
@@ -17,7 +15,7 @@ final class AppState: ObservableObject {
     @Published var searchQuery: String = ""
     @Published var prices: [PlatformPrice] = PlatformPrice.emptyQuotes()
     @Published var activeRecordID: UUID?
-    @Published var bannerMessage: String?
+    @Published var expandPriceBarOnLaunch = false
 
     let historyStore: HistoryStore
     let webTabs = WebTabStore()
@@ -74,7 +72,6 @@ final class AppState: ObservableObject {
         )
         activeRecordID = record.id
         try? historyStore.upsert(record)
-        bannerMessage = "已儲存到比價紀錄"
     }
 
     private func applyLaunchArguments() {
@@ -95,6 +92,7 @@ final class AppState: ObservableObject {
             webTabs.loadAll(query: searchQuery)
             route = .compare
             saveCurrentComparison()
+            expandPriceBarOnLaunch = arguments.contains("-AutoCompareExpandPriceBar")
         }
     }
 }

@@ -7,31 +7,44 @@ struct CropperView: View {
     @State private var keywords: [String] = []
     @State private var searchText = ""
     @State private var isRecognizing = false
-    @State private var ocrText = ""
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                if let image = appState.sourceImage {
-                    CropCanvas(image: image, cropRect: $cropRect)
-                        .frame(maxHeight: .infinity)
-                        .background(Color.black)
-                }
+            GeometryReader { proxy in
+                VStack(spacing: 0) {
+                    if let image = appState.sourceImage {
+                        CropCanvas(image: image, cropRect: $cropRect)
+                            .frame(height: proxy.size.height * 0.60)
+                            .background(VercelTheme.fill)
+                    }
 
-                ocrPanel
+                    ocrPanel
+                }
             }
-            .background(Color(.systemBackground))
+            .background(VercelTheme.canvas)
             .navigationTitle("框選商品")
             .navigationBarTitleDisplayMode(.inline)
+            .vercelScreenChrome()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("返回") { appState.route = .home }
+                    Button {
+                        appState.route = .home
+                    } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(VercelTheme.ink)
+                            .frame(width: VercelTheme.minTouch, height: VercelTheme.minTouch)
+                    }
+                    .accessibilityLabel("返回")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("重新辨識") {
                         Task { await recognize() }
                     }
+                    .font(.body)
+                    .foregroundStyle(VercelTheme.secondary)
                     .disabled(isRecognizing)
+                    .frame(minHeight: VercelTheme.minTouch)
                 }
             }
             .task {
@@ -40,53 +53,67 @@ struct CropperView: View {
         }
     }
 
+    private var alternateKeywords: [String] {
+        keywords.filter { $0 != searchText }
+    }
+
     private var ocrPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("辨識關鍵字")
-                    .font(.headline)
-                Spacer()
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 8) {
+                TextField("搜尋商品", text: $searchText, axis: .vertical)
+                    .font(.body)
+                    .foregroundStyle(VercelTheme.ink)
+                    .lineLimit(1...3)
+                    .accessibilityIdentifier("searchField")
                 if isRecognizing {
                     ProgressView()
+                        .tint(VercelTheme.ink)
+                } else if !searchText.isEmpty {
+                    Button("清除") {
+                        searchText = ""
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(VercelTheme.secondary)
+                    .frame(minHeight: VercelTheme.minTouch)
                 }
             }
+            .padding(.leading, 12)
+            .padding(.trailing, 8)
+            .frame(minHeight: VercelTheme.controlHeight)
+            .background(VercelTheme.fill, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
 
-            if keywords.isEmpty && !isRecognizing {
-                Text(ocrText.isEmpty ? "尚未辨識到商品文字，可直接手動輸入。" : "已過濾介面雜訊，請選擇或修改搜尋詞。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
-                    ForEach(keywords, id: \.self) { keyword in
-                        Button(keyword) {
-                            searchText = keyword
+            if !alternateKeywords.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(alternateKeywords, id: \.self) { keyword in
+                            Button(keyword) {
+                                searchText = keyword
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(VercelTheme.ink)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: VercelTheme.minTouch)
+                            .background(VercelTheme.fill, in: RoundedRectangle(cornerRadius: VercelTheme.radius, style: .continuous))
                         }
-                        .buttonStyle(.bordered)
-                        .tint(searchText == keyword ? Color.accentColor : Color.secondary)
                     }
                 }
             }
 
-            TextField("搜尋商品關鍵字", text: $searchText)
-                .textFieldStyle(.roundedBorder)
-                .accessibilityIdentifier("searchField")
+            Spacer(minLength: 0)
 
-            Button {
+            Button("開始比價") {
                 startCompare()
-            } label: {
-                Text("開始四平台比價")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(VercelPrimaryButtonStyle())
             .disabled(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .opacity(searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.4 : 1)
             .accessibilityIdentifier("startCompareButton")
         }
-        .padding(16)
-        .background(.ultraThinMaterial)
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(VercelTheme.canvas)
     }
 
     private func recognize() async {
@@ -95,7 +122,6 @@ struct CropperView: View {
         let cropped = image.cropped(normalizedRect: cropRect) ?? image
         appState.croppedImage = cropped
         let text = await OCRService.recognizeText(in: cropped)
-        ocrText = text
         keywords = KeywordExtractor.extract(from: text)
         if searchText.isEmpty {
             searchText = KeywordExtractor.primaryQuery(from: text)
@@ -124,7 +150,7 @@ private struct CropCanvas: View {
                     .scaledToFit()
                     .frame(width: proxy.size.width, height: proxy.size.height)
 
-                Color.black.opacity(0.45)
+                Color.black.opacity(0.22)
                     .mask(
                         Rectangle()
                             .overlay(
@@ -147,17 +173,14 @@ private struct CropCanvas: View {
     }
 
     private var handleView: some View {
-        Circle()
-            .fill(Color.white)
-            .frame(width: 18, height: 18)
-            .overlay(Circle().stroke(Color.accentColor, lineWidth: 2))
+        Color.clear
+            .frame(width: VercelTheme.minTouch, height: VercelTheme.minTouch)
+            .contentShape(Rectangle())
     }
 
     private func cropOverlay(in imageFrame: CGRect) -> some View {
         let rect = viewRect(for: cropRect, imageFrame: imageFrame)
-        return RoundedRectangle(cornerRadius: 8)
-            .stroke(Color.white, lineWidth: 2)
-            .background(Color.white.opacity(0.04))
+        return CropCorners()
             .frame(width: rect.width, height: rect.height)
             .position(x: rect.midX, y: rect.midY)
     }
@@ -218,6 +241,29 @@ private struct CropCanvas: View {
         result.origin.x = min(max(result.origin.x, 0), 1 - result.width)
         result.origin.y = min(max(result.origin.y, 0), 1 - result.height)
         return result
+    }
+}
+
+private struct CropCorners: View {
+    private let length: CGFloat = 18
+    private let thickness: CGFloat = 2
+
+    var body: some View {
+        ZStack {
+            corner.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            corner.rotationEffect(.degrees(90)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            corner.rotationEffect(.degrees(-90)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            corner.rotationEffect(.degrees(180)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var corner: some View {
+        ZStack(alignment: .topLeading) {
+            Rectangle().fill(VercelTheme.ink).frame(width: length, height: thickness)
+            Rectangle().fill(VercelTheme.ink).frame(width: thickness, height: length)
+        }
+        .frame(width: length, height: length, alignment: .topLeading)
     }
 }
 
